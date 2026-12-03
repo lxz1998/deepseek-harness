@@ -103,3 +103,11 @@ composer 携带图片或通用文件提交时，只有声明了 `input.attachmen
 无。
 
 </details>
+
+## 第三方扩展注意（社区实测，2026-12）
+
+以下三条为第三方插件实测结论，复现与讨论见 Discussion #14798：
+
+- **不要追加自定义会话事件类型**：`session.append('<自定义>/…')` 会让整份日志在加载时校验失败（已知类型表 67 种），表现为会话打不开。需要状态请折框架已有的 `command/run` / `command/done` / `user/message`，或用投影读它们。
+- **`definitionId` 不随 wire 下发**：`builtinRowFace()`（`presentation.ts`）与 `claimToken()`（`service.ts`）都经 `builtinCommandName(descriptor)` 判定；第三方命令的 `definitionId` 若未随 descriptor 下发即恒为 `undefined`，后果是菜单行只显示 `name`、草稿 chip 只显示 `/name`，拿不到本地化 `label` 与 token。
+- **「添加」区不对第三方开放**：`SECTION_ROWS.add` 是写死的内建名单（`file` / `goal` / `plan` / `feedback`），第三方命令只会落在「指令」组。
